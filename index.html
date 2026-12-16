@@ -98,13 +98,15 @@ function add(kind){
   let h=`<label>Person<select name="member">${people.map(m=>opt(m.id,m.name,me.id)).join('')}</select></label>`;
   if(kind==='bier')h+=inp('qty',`Anzahl (${eur(D.team.beer_cents)} je Bier)`,'type="number" value="1" required');
   else{
-    if(kind==='strafe')h+=`<label>Aus dem Katalog<select name="catalog">${may('freie_strafe')?opt('','Freie Strafe'):''}${D.catalog.map(c=>opt(c.id,c.title+' – '+eur(c.cents))).join('')}</select></label>`+(may('freie_strafe')?inp('title','Beschreibung (nur freie Strafe)'):'');
+    if(kind==='strafe')h+=`<label>Aus dem Katalog<select name="catalog">${may('freie_strafe')?opt('','Freie Strafe'):''}${D.catalog.map(c=>opt(c.id,c.title+' – '+(c.cents?eur(c.cents)+' je '+c.unit:'ohne Geldbetrag'))).join('')}</select></label>`+(may('freie_strafe')?inp('title','Beschreibung (nur freie Strafe)'):'');
+    if(kind==='strafe')h+=inp('qty','Anzahl (z. B. Teile oder je 5 Minuten, nur Katalog)','type="number" min="1" max="100" value="1"');
     h+=inp('cents',kind==='strafe'?'Betrag in € (nur freie Strafe)':'Betrag in €','inputmode="decimal"');
   }
   h+=inp('day','Datum',`type="date" value="${today()}" required`)+inp('event','Anlass (z. B. Training, Spiel)','list="ev"')+'<datalist id="ev"><option>Training<option>Spiel</datalist>'+inp('note',kind==='zahlung'?'Zahlungsart oder Notiz':'Notiz');
   if(boss||kind==='zahlung')h+='<label><input type="checkbox" name="korrektur" value="true"> Korrektur (negativ erlaubt, Notiz nötig)</label>';
   form({strafe:'Strafe eintragen',bier:'Bier eintragen',zahlung:'Zahlung erfassen'}[kind],h,f=>{
     if(f.catalog)delete f.cents;else{delete f.catalog;if(kind!=='bier')f.cents=cents(f.cents)}
+    if(f.catalog)return db.rpc('fine',{p_token:token,p:f}).then(({error})=>{if(error)throw Error(error.message);return api('data')});
     return api('add',{...f,kind})});
 }
 function entry(id){
@@ -112,8 +114,8 @@ function entry(id){
   const log=D.history.filter(h=>h.entry_id===id).map(h=>`<small>${new Date(h.at).toLocaleString('de-DE')}: ${h.action} von ${esc(who(h.actor))}${h.old?` (vorher ${eur(h.old.cents)})`:''}</small><br>`).join('');
   const own=e.kind==='bier'&&e.created_by===D.me.id&&e.member_id===D.me.id;
   const can=!e.cancelled&&(boss||own);
-  form(esc(e.title+' – '+who(e.member_id)),(boss&&can?inp('cents','Betrag in €',`value="${(e.cents/100).toFixed(2)}"`)+inp('day','Datum',`type="date" value="${e.day}"`)+inp('event','Anlass',`value="${esc(e.event)}"`)+inp('note','Notiz',`value="${esc(e.note)}"`):'')+(can?'<label><input type="checkbox" name="storno"> Eintrag stornieren</label>':'')+log,
-    f=>f.storno?api('storno',{id}):boss&&can?api('edit',{...f,id,cents:cents(f.cents)}):Promise.resolve());
+  form(esc(e.title+' – '+who(e.member_id)),(boss&&can&&e.cents?inp('cents','Betrag in €',`value="${(e.cents/100).toFixed(2)}"`)+inp('day','Datum',`type="date" value="${e.day}"`)+inp('event','Anlass',`value="${esc(e.event)}"`)+inp('note','Notiz',`value="${esc(e.note)}"`):'')+(can?'<label><input type="checkbox" name="storno"> Eintrag stornieren</label>':'')+log,
+    f=>f.storno?api('storno',{id}):boss&&can&&e.cents?api('edit',{...f,id,cents:cents(f.cents)}):Promise.resolve());
 }
 function member(id){
   const m=D.members.find(x=>x.id===id);
@@ -124,7 +126,7 @@ function member(id){
     `<label>Bier nachtragen nur für (nichts gewählt = alle)<select name="beer_for" multiple>${D.members.map(x=>`<option value="${x.id}" ${m.beer_for.includes(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label><input type="checkbox" name="active" ${m.active?'checked':''}> Zugang freigeschaltet</label>`+inp('pin','Neue PIN (nur falls vergessen)','inputmode="numeric"'),
     (f,fd)=>api('member',{id,pin:f.pin,active:!!f.active,perms:fd.getAll('perms'),beer_for:fd.getAll('beer_for')}));
 }
-const list=es=>es.map(e=>`<div class="row ${e.cancelled?'x':''}" tabindex="0" role="button" data-a="entry:${e.id}"><span>${esc(who(e.member_id))}: ${esc(e.title)}${e.kind==='bier'?' × '+e.qty:''}<small>${e.day.split('-').reverse().join('.')} ${esc(e.event)} ${esc(e.note)}</small></span><b>${e.kind==='zahlung'?'−':''}${eur(e.cents)}</b></div>`).join('')||'<p>Keine Einträge. Ändere den Filter oder trage etwas ein.';
+const list=es=>es.map(e=>`<div class="row ${e.cancelled?'x':''}" tabindex="0" role="button" data-a="entry:${e.id}"><span>${esc(who(e.member_id))}: ${esc(e.title)}${e.kind==='bier'||e.qty>1?' × '+e.qty:''}<small>${e.day.split('-').reverse().join('.')} ${esc(e.event)} ${esc(e.note)}</small></span><b>${e.kind==='zahlung'?'−':''}${e.cents?eur(e.cents):'Sonderstrafe'}</b></div>`).join('')||'<p>Keine Einträge. Ändere den Filter oder trage etwas ein.';
 function render(){
   const me=D.me.id;let h='';
   if(tab==='Start'){
@@ -137,7 +139,7 @@ function render(){
     h=`<div class="f"><label>Person<select data-f="p">${opt('','Alle')}${D.members.map(m=>opt(m.id,m.name,F.p)).join('')}</select></label><label>Art<select data-f="k">${[['','Alle'],['strafe','Strafe'],['bier','Bier'],['zahlung','Zahlung']].map(x=>opt(...x,F.k)).join('')}</select></label><label>Von<input type="date" data-f="a" value="${F.a||''}"></label><label>Bis<input type="date" data-f="b" value="${F.b||''}"></label></div><label>Anlass<input data-f="e" value="${esc(F.e)}"></label>${list(es)}`;
   }
   if(tab==='Rangliste'){
-    const val=m=>{const es=D.entries.filter(e=>e.member_id===m.id);return rank==='offen'?bal(m.id):rank==='bier'?beers(es):es.filter(e=>e.kind==='strafe'&&!e.cancelled&&e.cents>0).length};
+    const val=m=>{const es=D.entries.filter(e=>e.member_id===m.id);return rank==='offen'?bal(m.id):rank==='bier'?beers(es):es.filter(e=>e.kind==='strafe'&&!e.cancelled&&e.cents>=0).length};
     const rows=D.members.filter(m=>m.approved).map(m=>[m.name,val(m)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
     h=`<div class="seg">${[['offen','Offen €'],['anzahl','Strafen'],['bier','Bier']].map(([k,t])=>`<button data-a="rank:${k}" class="${rank===k?'p':''}">${t}</button>`).join('')}</div><p>${{offen:'Offener Betrag: Strafen plus Bier minus Zahlungen.',anzahl:'Anzahl der Strafen, nicht in Euro.',bier:'Anzahl der getrunkenen Bier, gesamt.'}[rank]}</p>${bars(rows,v=>rank==='offen'?eur(v):v)}`;
   }
@@ -157,7 +159,7 @@ function render(){
   if(tab==='Team'){
     const self=D.members.find(m=>m.id===me);
     h=`<h2>Mannschaft</h2>${D.members.map(m=>`<div class="row" ${!m.admin&&may('rat')&&(D.me.admin||m.approved)?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span class="av">${esc(m.name.slice(0,2))}</span><span class="grow">${esc(m.name)}<span class="tag ${m.admin||isRat(m)?'b':''}">${!m.approved?'wartet':!m.active?'gesperrt':role(m)}</span><small>${esc((m.aliases||[]).join(', '))}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}
-    <h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${eur(c.cents)}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}
+    <h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${c.cents?eur(c.cents)+' je '+esc(c.unit):'Trikotwäsche, kein Geldbetrag'}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}
     <div class="q" style="margin-top:20px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}<button data-a="nick">Meine Spitznamen</button>${may('rat')?'<button data-a="invite">Einladungslink teilen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button class="link" data-a="outall">Auf allen Geräten abmelden</button></div>`;
     h+='';self.aliases??=[];
   }
