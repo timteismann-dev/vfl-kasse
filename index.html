@@ -1,19 +1,33 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VfL Emslage Kasse</title><link rel="apple-touch-icon" href="logo.png">
+<meta name="theme-color" content="#c4141b"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#f6f4f4;color:#141111}
-header{background:#c4241e;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:12px;align-items:center}header img{height:44px}
-main{max-width:640px;margin:auto;padding:16px 16px 100px}h2{font-size:1.15rem;margin:24px 0 8px}
-button,input,select{font:inherit;min-height:48px;border-radius:10px;border:2px solid #857c7c;padding:8px 12px;background:#fff;color:inherit}
-button{font-weight:700;border-color:#c4241e;color:#c4241e;cursor:pointer}.p{background:#c4241e;color:#fff;width:100%}
-label{display:block;margin:10px 0;font-weight:600}label input,label select{display:block;width:100%}label input[type=checkbox]{display:inline;width:24px;min-height:24px;vertical-align:middle}
-:focus-visible{outline:3px solid #141111;outline-offset:2px}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;padding:12px;border-bottom:1px solid #ddd}.row small{display:block;color:#554d4d}.x{opacity:.55;text-decoration:line-through}
-.big{font-size:2.6rem;font-weight:800}.q{display:grid;gap:10px}.q button{min-height:64px}.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:3px solid #c4241e;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;border:0;border-radius:0}nav [aria-current]{background:#c4241e;color:#fff}
-dialog{border:0;border-radius:14px;width:min(94vw,440px)}
+:root{--r:#c4141b;--d:#7e0b10;--k:#171112;--g:#6d6264;--bg:#f4f1f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:17px/1.4 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--k)}
+h2,.big,.kpi b,header b{font-family:'Barlow Condensed',system-ui,sans-serif}h2{font-size:1.5rem;margin:28px 0 10px}
+header{position:sticky;top:0;z-index:2;background:var(--r);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:12px;align-items:center}header img{height:42px}header b{font-size:1.45rem;font-weight:800}
+main{max-width:600px;margin:auto;padding:16px 16px calc(110px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;min-height:52px;border-radius:14px;border:1.5px solid #cfc5c6;padding:10px 14px;background:#fff;color:var(--k)}
+button{font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:active{transform:scale(.97)}
+.p{background:var(--r);border-color:var(--r);color:#fff;width:100%}:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+label{display:block;margin:10px 0;font-weight:600}label input,label select{display:block;width:100%;margin-top:4px}label input[type=checkbox]{display:inline;width:24px;min-height:24px;vertical-align:middle;accent-color:var(--r)}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:linear-gradient(150deg,var(--r),var(--d));color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:0;top:20px;width:74px;height:64px;background:repeating-linear-gradient(#fff3 0 10px,transparent 10px 22px)}
+.big{font-size:3.4rem;font-weight:800;line-height:1.1}
+.beer{width:100%;min-height:84px;margin:14px 0;border:2px solid var(--r);color:var(--r);border-radius:22px;font-size:1.35rem}.beer svg{width:44px;height:44px}
+.q{display:grid;gap:10px}.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.acts button{flex-direction:column;min-height:84px;font-size:.95rem;border:0}.acts svg{color:var(--r)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e7e0e1;padding:4px;border-radius:16px}.seg button{border:0;background:none;padding:6px}.seg .p{background:var(--r)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;padding:12px 14px;border-radius:16px;margin-bottom:8px}.row small{display:block;color:var(--g)}.x{opacity:.5;text-decoration:line-through}
+.bar{height:8px;border-radius:4px;background:var(--r);margin-top:6px}.grow{flex:1;min-width:0}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi div{background:#fff;border-radius:18px;padding:14px;color:var(--g)}.kpi b{display:block;font-size:2rem;color:var(--k)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;background:#fff;box-shadow:0 -4px 20px #0001;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav:empty{display:none}
+nav button{flex:1;flex-direction:column;gap:2px;border:0;padding:4px 0;font-size:.75rem;color:var(--g)}nav [aria-current]{color:var(--r);background:#fbe9ea}
+dialog{border:0;border-radius:24px 24px 0 0;width:100%;max-width:600px;margin:auto auto 0;max-height:90dvh;padding:8px 20px calc(16px + env(safe-area-inset-bottom))}dialog::backdrop{background:#0008}
+#t{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:568px;margin:auto;background:var(--k);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}#t[hidden]{display:none}#t button{min-height:40px}
 </style>
-<header><img src="logo.png" alt="Vereinslogo"><b>VfL Emslage Mannschaftskasse</b></header><main id="m">Lädt …</main><nav id="n"></nav><dialog id="d"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<header><img src="logo.png" alt="Vereinslogo"><b>VfL Emslage Kasse</b></header><main id="m">Lädt …</main><nav id="n"></nav><dialog id="d"></dialog><div id="t" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.CFG={url:"https://lwnjmlwxvwuxuvevlteu.supabase.co",key:"sb_publishable_wNDt574rU9YsK4NL2bgj-A_r_6962S4"};</script>
 <script>
 const db=supabase.createClient(CFG.url,CFG.key),$=s=>document.querySelector(s);
 let token=localStorage.getItem('t'),D,tab='Start',F={},rank='offen';
@@ -26,6 +40,11 @@ const who=id=>D.members.find(m=>m.id===id)?.name??'?';
 const bal=id=>D.entries.filter(e=>!e.cancelled&&e.member_id===id).reduce((s,e)=>s+(e.kind==='zahlung'?-e.cents:e.cents),0);
 const saldo=v=>v<0?eur(-v)+' Guthaben':eur(v)+' offen';
 const opt=(v,t,s)=>`<option value="${v}" ${v===s?'selected':''}>${esc(t)}</option>`;
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${{beer:'M5 9h10v11a1 1 0 01-1 1H6a1 1 0 01-1-1zM15 11h2a2 2 0 012 2v2a2 2 0 01-2 2h-2M5 9a3 3 0 012-5 3.500 3.500 0 016 0 3 3 0 012 5M8.500 12v6M11.500 12v6',Start:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',Einträge:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',Rangliste:'M8 4h8v5a4 4 0 01-8 0zM8 6H4a4 4 0 004 4M16 6h4a4 4 0 01-4 4M12 13v7M8 20h8',Team:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 14a7 7 0 014 7',Admin:'M4 20V10M10 20V4M16 20v-7M22 20H2',strafe:'M6 3h12v18H6zM9 8h6M9 12h6',zahlung:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6z'}[k]}"/></svg>`;
+const beers=es=>es.filter(e=>e.kind==='bier'&&!e.cancelled).reduce((s,e)=>s+e.qty,0);
+const sum=(es,k)=>es.filter(e=>e.kind===k&&!e.cancelled).reduce((s,e)=>s+e.cents,0);
+const bars=(rows,fmt)=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));return rows.map(([n,v],i)=>`<div class="row"><div class="grow">${i+1}. ${esc(n)}<div class="bar" style="width:${Math.max(3,Math.abs(v)/max*100)}%"></div></div><b>${fmt(v)}</b></div>`).join('')||'<p>Noch keine Daten.'};
+let tt;function toast(h){const t=$('#t');t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 const inp=(n,l,a='')=>`<label>${l}<input name="${n}" ${a}></label>`;
 
 async function api(action,p={}){
@@ -87,18 +106,36 @@ function member(id){
 const list=es=>es.map(e=>`<div class="row ${e.cancelled?'x':''}" tabindex="0" role="button" data-a="entry:${e.id}"><span>${esc(who(e.member_id))}: ${esc(e.title)}${e.kind==='bier'?' × '+e.qty:''}<small>${e.day.split('-').reverse().join('.')} ${esc(e.event)} ${esc(e.note)}</small></span><b>${e.kind==='zahlung'?'−':''}${eur(e.cents)}</b></div>`).join('')||'<p>Keine Einträge. Ändere den Filter oder trage etwas ein.';
 function render(){
   const me=D.me.id;let h='';
-  if(tab==='Start')h=`<p>Hallo ${esc(who(me))}, dein Stand:<div class="big">${saldo(bal(me))}</div><p>Team gesamt: <b>${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</b><div class="q"><button class="p" data-a="beer">+1 Bier für mich</button><button data-a="add:bier">Bier eintragen</button>${may('freie_strafe')||may('katalog')?'<button data-a="add:strafe">Strafe eintragen</button>':''}${may('zahlung')?'<button data-a="add:zahlung">Zahlung erfassen</button>':''}</div><h2>Deine letzten Einträge</h2>${list(D.entries.filter(e=>e.member_id===me).slice(0,8))}`;
+  if(tab==='Start'){
+    const mine=D.entries.filter(e=>e.member_id===me);
+    const act=(k,t)=>`<button data-a="add:${k}">${ic(k)}${t}</button>`;
+    h=`<div class="hero">Hallo ${esc(who(me))}, dein Stand<div class="big">${saldo(bal(me))}</div>${beers(mine)} Bier, Team gesamt ${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</div><button class="beer" data-a="beer">${ic('beer')}+1 Bier</button><div class="acts">${act('bier','Mehr Bier')}${may('freie_strafe')||may('katalog')?act('strafe','Strafe'):''}${may('zahlung')?act('zahlung','Zahlung'):''}</div><h2>Deine letzten Einträge</h2>${list(mine.slice(0,6))}`;
+  }
   if(tab==='Einträge'){
     const es=D.entries.filter(e=>(!F.p||e.member_id===F.p)&&(!F.k||e.kind===F.k)&&(!F.a||e.day>=F.a)&&(!F.b||e.day<=F.b)&&(!F.e||e.event.toLowerCase().includes(F.e.toLowerCase())));
     h=`<div class="f"><label>Person<select data-f="p">${opt('','Alle')}${D.members.map(m=>opt(m.id,m.name,F.p)).join('')}</select></label><label>Art<select data-f="k">${[['','Alle'],['strafe','Strafe'],['bier','Bier'],['zahlung','Zahlung']].map(x=>opt(...x,F.k)).join('')}</select></label><label>Von<input type="date" data-f="a" value="${F.a||''}"></label><label>Bis<input type="date" data-f="b" value="${F.b||''}"></label></div><label>Anlass<input data-f="e" value="${esc(F.e)}"></label>${list(es)}`;
   }
   if(tab==='Rangliste'){
-    const rows=D.members.filter(m=>m.approved).map(m=>({m,v:rank==='offen'?bal(m.id):D.entries.filter(e=>e.member_id===m.id&&e.kind==='strafe'&&!e.cancelled&&e.cents>0).length})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
-    h=`<div class="f"><button data-a="rank:offen" class="${rank==='offen'?'p':''}">Offene Beträge</button><button data-a="rank:anzahl" class="${rank!=='offen'?'p':''}">Meiste Strafen</button></div><p>${rank==='offen'?'Sortiert nach offenem Betrag: Strafen plus Bier minus Zahlungen.':'Sortiert nach Anzahl der Strafen (ohne stornierte), nicht nach Euro.'}${rows.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.m.name)}</span><b>${rank==='offen'?eur(r.v):r.v}</b></div>`).join('')||'<p>Noch nichts zu sortieren.'}`;
+    const val=m=>{const es=D.entries.filter(e=>e.member_id===m.id);return rank==='offen'?bal(m.id):rank==='bier'?beers(es):es.filter(e=>e.kind==='strafe'&&!e.cancelled&&e.cents>0).length};
+    const rows=D.members.filter(m=>m.approved).map(m=>[m.name,val(m)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+    h=`<div class="seg">${[['offen','Offen €'],['anzahl','Strafen'],['bier','Bier']].map(([k,t])=>`<button data-a="rank:${k}" class="${rank===k?'p':''}">${t}</button>`).join('')}</div><p>${{offen:'Offener Betrag: Strafen plus Bier minus Zahlungen.',anzahl:'Anzahl der Strafen, nicht in Euro.',bier:'Anzahl der getrunkenen Bier, gesamt.'}[rank]}</p>${bars(rows,v=>rank==='offen'?eur(v):v)}`;
+  }
+  if(tab==='Admin'){
+    const E=D.entries,month=E.filter(e=>e.day.startsWith(today().slice(0,7))),open=D.members.map(m=>bal(m.id));
+    const group=(es,key,val)=>Object.entries(es.filter(e=>!e.cancelled).reduce((o,e)=>(o[key(e)]=(o[key(e)]||0)+val(e),o),{}));
+    const wait=D.members.filter(m=>!m.approved&&m.active);
+    const kpi=(t,v)=>`<div>${t}<b>${v}</b></div>`;
+    h=(wait.length?`<h2>Warten auf Freischaltung</h2>${wait.map(m=>`<div class="row"><span>${esc(m.name)}</span>${D.me.admin?`<button data-a="member:${m.id}">Prüfen</button>`:''}</div>`).join('')}`:'')+
+    `<h2>Kasse</h2><div class="kpi">${kpi('Offen',eur(open.filter(v=>v>0).reduce((a,b)=>a+b,0)))}${kpi('Guthaben',eur(-open.filter(v=>v<0).reduce((a,b)=>a+b,0)))}${kpi('Bezahlt gesamt',eur(sum(E,'zahlung')))}${kpi('Strafen gesamt',eur(sum(E,'strafe')))}</div>
+    <h2>Diesen Monat</h2><div class="kpi">${kpi('Bier',beers(month))}${kpi('Bierumsatz',eur(sum(month,'bier')))}${kpi('Strafen',eur(sum(month,'strafe')))}${kpi('Zahlungen',eur(sum(month,'zahlung')))}</div>
+    <h2>Monatsverlauf (Strafen und Bier)</h2>${bars(group(E.filter(e=>e.kind!=='zahlung'),e=>e.day.slice(0,7),e=>e.cents).sort().reverse().slice(0,6).map(([k,v])=>[k.split('-').reverse().join('/'),v]),eur)}
+    <h2>Häufigste Strafen</h2>${bars(group(E.filter(e=>e.kind==='strafe'),e=>e.title,()=>1).sort((a,b)=>b[1]-a[1]).slice(0,5),v=>v)}
+    <h2>Bier nach Anlass</h2>${bars(group(E.filter(e=>e.kind==='bier'),e=>e.event||'Ohne Anlass',e=>e.qty).sort((a,b)=>b[1]-a[1]).slice(0,5),v=>v)}
+    <h2>Letzte Änderungen</h2>${D.history.slice(0,10).map(x=>`<div class="row" tabindex="0" role="button" data-a="entry:${x.entry_id}"><span>${esc(who(x.actor))} hat ${esc(x.new?.title)} ${x.action}<small>${esc(who(x.new?.member_id))}, ${new Date(x.at).toLocaleString('de-DE')}</small></span><b>${eur(x.new?.cents??0)}</b></div>`).join('')||'<p>Noch keine.'}`;
   }
   if(tab==='Team')h=`<p>Team-Code zum Einladen: <b>${esc(D.team.code)}</b><h2>Mitglieder</h2>${D.members.map(m=>`<div class="row" ${D.me.admin&&!m.admin?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span>${esc(m.name)}<small>${m.admin?'Admin':!m.approved?'wartet auf Freischaltung':!m.active?'gesperrt':m.perms.includes('rat')?'Mannschaftsrat':''}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}<h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${eur(c.cents)}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}<div class="q" style="margin-top:16px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button data-a="outall">Auf allen Geräten abmelden</button></div>`;
   $('#m').innerHTML=h;
-  $('#n').innerHTML=['Start','Einträge','Rangliste','Team'].map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${t}</button>`).join('');
+  $('#n').innerHTML=['Start','Einträge','Rangliste','Team',...(may('rat')?['Admin']:[])].map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${ic(t)}${t}</button>`).join('');
 }
 document.addEventListener('click',async ev=>{
   const el=ev.target.closest('[data-a]');if(!el)return;const[a,x]=el.dataset.a.split(':');
@@ -108,7 +145,10 @@ document.addEventListener('click',async ev=>{
     if(a==='add')add(x);
     if(a==='entry')entry(x);
     if(a==='member')member(x);
-    if(a==='beer'){el.disabled=true;await api('add',{kind:'bier',member:D.me.id,qty:1});alert('1 Bier eingetragen')}
+    if(a==='beer'){el.disabled=true;await api('add',{kind:'bier',member:D.me.id,qty:1});
+      const n=D.entries.filter(e=>e.kind==='bier'&&e.member_id===D.me.id&&e.created_by===D.me.id&&!e.cancelled).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
+      toast(`1 Bier eingetragen<button data-a="undo:${n.id}">Rückgängig</button>`)}
+    if(a==='undo'){$('#t').hidden=true;await api('storno',{id:x})}
     if(a==='cat')form('Neue Katalog-Strafe',inp('title','Strafe','required')+inp('cents','Betrag in €','required'),f=>api('catalog',{title:f.title,cents:cents(f.cents)}));
     if(a==='del'&&confirm('Aus dem Katalog entfernen? Gebuchte Strafen bleiben.'))await api('catalog',{id:x});
     if(a==='price')form('Bierpreis',inp('cents','Preis je Bier in €',`value="${D.team.beer_cents/100}"`),f=>api('price',{cents:cents(f.cents)}));
