@@ -25,6 +25,15 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;background:#ff
 nav button{flex:1;flex-direction:column;gap:2px;border:0;padding:4px 0;font-size:.75rem;color:var(--g)}nav [aria-current]{color:var(--r);background:#fbe9ea}
 dialog{border:0;border-radius:24px 24px 0 0;width:100%;max-width:600px;margin:auto auto 0;max-height:90dvh;padding:8px 20px calc(16px + env(safe-area-inset-bottom))}dialog::backdrop{background:#0008}
 #t{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:568px;margin:auto;background:var(--k);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}#t[hidden]{display:none}#t button{min-height:40px}
+body{background:#f6f5f7}header{background:#fff;color:var(--k);box-shadow:0 1px 0 #0001}header b{flex:1}
+.chef header{background:var(--k);color:#fff}.chef .hero{background:linear-gradient(150deg,#2b2224,#0f0b0c);border-bottom:5px solid var(--r)}
+.hero{border-radius:30px;padding:26px 22px;box-shadow:0 14px 30px #7e0b1033}.big{font-size:3.8rem}
+.beer{background:var(--r);color:#fff;border:0;min-height:96px;font-size:1.7rem;box-shadow:0 10px 24px #c4141b44}
+.row,.kpi div,.acts button{box-shadow:0 2px 10px #0000000d;border-radius:20px}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:580px;margin:auto;border-radius:26px;padding:6px;box-shadow:0 8px 30px #0003}
+.av{width:44px;height:44px;border-radius:50%;background:#fbe9ea;color:var(--r);display:grid;place-items:center;font-weight:600;flex:none}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;background:#eee9ea;border-radius:99px;padding:2px 10px;margin-left:6px}.tag.b{background:var(--k);color:#fff}
+.link{border:0;background:none;color:var(--r);width:100%}
 </style>
 <header><img src="logo.png" alt="Vereinslogo"><b>VfL Emslage Kasse</b></header><main id="m">Lädt …</main><nav id="n"></nav><dialog id="d"></dialog><div id="t" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.CFG={url:"https://lwnjmlwxvwuxuvevlteu.supabase.co",key:"sb_publishable_wNDt574rU9YsK4NL2bgj-A_r_6962S4"};</script>
@@ -45,6 +54,9 @@ const beers=es=>es.filter(e=>e.kind==='bier'&&!e.cancelled).reduce((s,e)=>s+e.qt
 const sum=(es,k)=>es.filter(e=>e.kind===k&&!e.cancelled).reduce((s,e)=>s+e.cents,0);
 const bars=(rows,fmt)=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));return rows.map(([n,v],i)=>`<div class="row"><div class="grow">${i+1}. ${esc(n)}<div class="bar" style="width:${Math.max(3,Math.abs(v)/max*100)}%"></div></div><b>${fmt(v)}</b></div>`).join('')||'<p>Noch keine Daten.'};
 let tt;function toast(h){const t=$('#t');t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+const isRat=m=>m.perms.includes('rat');
+const role=m=>m.admin?'Admin':isRat(m)?'Mannschaftsrat':m.perms.length?m.perms.map(p=>({katalog:'Katalog',freie_strafe:'Freie Strafen',bier_andere:'Bierwart',zahlung:'Kasse'})[p]).join(', '):'Spieler';
+async function extra(a,p={}){const{data,error}=await db.rpc('extra',{p_token:token,p_action:a,p});if(error)throw Error(error.message);D.members.forEach(m=>m.aliases=data[m.id]||[])}
 const inp=(n,l,a='')=>`<label>${l}<input name="${n}" ${a}></label>`;
 
 async function api(action,p={}){
@@ -52,7 +64,7 @@ async function api(action,p={}){
   if(error)throw Error(error.message);
   if(data.error==='auth'){logout();throw Error('Bitte neu anmelden')}
   if(data.error==='wait')return waiting();
-  if(!action.startsWith('logout')){D=data;render()}
+  if(!action.startsWith('logout')){D=data;await extra('list');render()}
 }
 function logout(){token=D=null;localStorage.removeItem('t');login()}
 function waiting(){
@@ -60,12 +72,19 @@ function waiting(){
   $('#m').innerHTML='<h2>Fast geschafft</h2><p>Der Admin muss dich noch freischalten.<div class="q"><button class="p" data-a="tab:Start">Erneut prüfen</button><button data-a="out">Abmelden</button></div>';
 }
 function login(){
-  $('#n').innerHTML='';
-  $('#m').innerHTML=`<form id="l"><h2>Beitreten oder anmelden</h2>${inp('code','Team-Code','required autocapitalize="characters"')}${inp('name','Dein Name (immer gleich schreiben)','required maxlength="40"')}${inp('pin','PIN, 4 bis 6 Ziffern (beim ersten Mal selbst wählen)','required type="password" inputmode="numeric" pattern="[0-9]{4,6}"')}<button class="p">Anmelden</button></form>`;
+  $('#n').innerHTML='';document.body.className='';
+  const link=new URLSearchParams(location.search).get('code'),code=link||localStorage.getItem('code')||'',name=localStorage.getItem('name')||'';
+  $('#m').innerHTML=`<form id="l"><div class="hero"><div class="big">${name?'Moin '+esc(name):'Moin!'}</div>${name?'Gib deine PIN ein.':'Einmal anmelden, dann bleibst du drin.'}</div>
+  <div ${code?'hidden':''}>${inp('code','Team-Code',`required value="${esc(code)}" autocapitalize="characters"`)}</div>
+  ${inp('name','Name oder Spitzname',`required maxlength="40" value="${esc(name)}" autocomplete="username"`)}
+  ${inp('pin',name?'PIN':'PIN (4 bis 6 Ziffern, neu ausdenken)','required type="password" inputmode="numeric" pattern="[0-9]{4,6}" autocomplete="current-password"')}
+  <p><button class="p">Los geht’s</button>${code?'<button type="button" class="link" id="o">Anderen Team-Code eingeben</button>':''}</form>`;
+  if(code&&$('#o'))$('#o').onclick=()=>{$('#l [name=code]').parentElement.parentElement.hidden=false};
   $('#l').onsubmit=async ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));
     const{data,error}=await db.rpc('join_team',{p_code:f.code,p_name:f.name,p_pin:f.pin});
     if(error||data.error)return alert(error?.message||data.error);
-    token=data.token;localStorage.setItem('t',token);api('data').catch(e=>alert(e.message))};
+    token=data.token;localStorage.setItem('t',token);localStorage.setItem('name',f.name.trim());localStorage.setItem('code',f.code.trim());
+    api('data').catch(e=>alert(e.message))};
 }
 function form(title,html,save){
   const d=$('#d');d.innerHTML=`<form><h2>${title}</h2>${html}<p><button class="p">Speichern</button><p><button type="button" id="c">Abbrechen</button></form>`;
@@ -98,6 +117,8 @@ function entry(id){
 }
 function member(id){
   const m=D.members.find(x=>x.id===id);
+  if(!D.me.admin)return form('Rolle von '+esc(m.name),[['rat','Mannschaftsrat'],['katalog','Strafenkatalog verwalten'],['freie_strafe','Eigene Strafen anlegen'],['bier_andere','Bier für andere nachtragen'],['zahlung','Zahlungen erfassen']].map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join(''),
+    async(f,fd)=>{await extra('roles',{id,perms:fd.getAll('perms')});await api('data')});
   const P={rat:'Mannschaftsrat',katalog:'Strafenkatalog verwalten',freie_strafe:'Eigene Strafen anlegen',bier_andere:'Bier für andere nachtragen',zahlung:'Zahlungen erfassen'};
   form(esc(m.name),Object.entries(P).map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join('')+
     `<label>Bier nachtragen nur für (nichts gewählt = alle)<select name="beer_for" multiple>${D.members.map(x=>`<option value="${x.id}" ${m.beer_for.includes(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label><input type="checkbox" name="active" ${m.active?'checked':''}> Zugang freigeschaltet</label>`+inp('pin','Neue PIN (nur falls vergessen)','inputmode="numeric"'),
@@ -109,7 +130,7 @@ function render(){
   if(tab==='Start'){
     const mine=D.entries.filter(e=>e.member_id===me);
     const act=(k,t)=>`<button data-a="add:${k}">${ic(k)}${t}</button>`;
-    h=`<div class="hero">Hallo ${esc(who(me))}, dein Stand<div class="big">${saldo(bal(me))}</div>${beers(mine)} Bier, Team gesamt ${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</div><button class="beer" data-a="beer">${ic('beer')}+1 Bier</button><div class="acts">${act('bier','Mehr Bier')}${may('freie_strafe')||may('katalog')?act('strafe','Strafe'):''}${may('zahlung')?act('zahlung','Zahlung'):''}</div><h2>Deine letzten Einträge</h2>${list(mine.slice(0,6))}`;
+    h=`<div class="hero">Hallo ${esc(who(me))}, dein Stand<div class="big">${saldo(bal(me))}</div>${beers(mine)} Bier, Team gesamt ${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</div><button class="beer" data-a="beer">${ic('beer')}+1 Bier</button><div class="acts">${act('bier','Mehr Bier')}${may('freie_strafe')||may('katalog')?act('strafe','Strafe'):''}${may('zahlung')?act('zahlung','Zahlung'):''}</div><h2>Deine letzten Einträge</h2>${list(mine.slice(0,4))}<button class="link" data-a="tab:Einträge">Alle Einträge ansehen</button>`;
   }
   if(tab==='Einträge'){
     const es=D.entries.filter(e=>(!F.p||e.member_id===F.p)&&(!F.k||e.kind===F.k)&&(!F.a||e.day>=F.a)&&(!F.b||e.day<=F.b)&&(!F.e||e.event.toLowerCase().includes(F.e.toLowerCase())));
@@ -133,9 +154,16 @@ function render(){
     <h2>Bier nach Anlass</h2>${bars(group(E.filter(e=>e.kind==='bier'),e=>e.event||'Ohne Anlass',e=>e.qty).sort((a,b)=>b[1]-a[1]).slice(0,5),v=>v)}
     <h2>Letzte Änderungen</h2>${D.history.slice(0,10).map(x=>`<div class="row" tabindex="0" role="button" data-a="entry:${x.entry_id}"><span>${esc(who(x.actor))} hat ${esc(x.new?.title)} ${x.action}<small>${esc(who(x.new?.member_id))}, ${new Date(x.at).toLocaleString('de-DE')}</small></span><b>${eur(x.new?.cents??0)}</b></div>`).join('')||'<p>Noch keine.'}`;
   }
-  if(tab==='Team')h=`<p>Team-Code zum Einladen: <b>${esc(D.team.code)}</b><h2>Mitglieder</h2>${D.members.map(m=>`<div class="row" ${D.me.admin&&!m.admin?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span>${esc(m.name)}<small>${m.admin?'Admin':!m.approved?'wartet auf Freischaltung':!m.active?'gesperrt':m.perms.includes('rat')?'Mannschaftsrat':''}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}<h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${eur(c.cents)}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}<div class="q" style="margin-top:16px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button data-a="outall">Auf allen Geräten abmelden</button></div>`;
+  if(tab==='Team'){
+    const self=D.members.find(m=>m.id===me);
+    h=`<h2>Mannschaft</h2>${D.members.map(m=>`<div class="row" ${!m.admin&&may('rat')&&(D.me.admin||m.approved)?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span class="av">${esc(m.name.slice(0,2))}</span><span class="grow">${esc(m.name)}<span class="tag ${m.admin||isRat(m)?'b':''}">${!m.approved?'wartet':!m.active?'gesperrt':role(m)}</span><small>${esc((m.aliases||[]).join(', '))}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}
+    <h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${eur(c.cents)}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}
+    <div class="q" style="margin-top:20px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}<button data-a="nick">Meine Spitznamen</button>${may('rat')?'<button data-a="invite">Einladungslink teilen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button class="link" data-a="outall">Auf allen Geräten abmelden</button></div>`;
+    h+='';self.aliases??=[];
+  }
+  document.body.className=may('rat')?'chef':'';
   $('#m').innerHTML=h;
-  $('#n').innerHTML=['Start','Einträge','Rangliste','Team',...(may('rat')?['Admin']:[])].map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${ic(t)}${t}</button>`).join('');
+  $('#n').innerHTML=(may('rat')?['Start','Einträge','Rangliste','Team','Admin']:['Start','Rangliste','Team']).map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${ic(t)}${t}</button>`).join('');
 }
 document.addEventListener('click',async ev=>{
   const el=ev.target.closest('[data-a]');if(!el)return;const[a,x]=el.dataset.a.split(':');
@@ -151,6 +179,8 @@ document.addEventListener('click',async ev=>{
     if(a==='undo'){$('#t').hidden=true;await api('storno',{id:x})}
     if(a==='cat')form('Neue Katalog-Strafe',inp('title','Strafe','required')+inp('cents','Betrag in €','required'),f=>api('catalog',{title:f.title,cents:cents(f.cents)}));
     if(a==='del'&&confirm('Aus dem Katalog entfernen? Gebuchte Strafen bleiben.'))await api('catalog',{id:x});
+    if(a==='nick')form('Meine Spitznamen',inp('n','Mit Komma trennen, damit kannst du dich auch anmelden',`value="${esc(D.members.find(m=>m.id===D.me.id).aliases.join(', '))}"`),async f=>{await extra('alias',{aliases:f.n.split(',')});render()});
+    if(a==='invite'){const u=location.origin+location.pathname+'?code='+D.team.code;if(navigator.share)await navigator.share({title:'VfL Emslage Kasse',url:u});else{await navigator.clipboard.writeText(u);alert('Link kopiert')}}
     if(a==='price')form('Bierpreis',inp('cents','Preis je Bier in €',`value="${D.team.beer_cents/100}"`),f=>api('price',{cents:cents(f.cents)}));
     if(a==='out'){await api('logout');logout()}
     if(a==='outall'){await api('logout_all');logout()}
