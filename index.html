@@ -1,0 +1,123 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VfL Emslage Kasse</title><link rel="apple-touch-icon" href="logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#f6f4f4;color:#141111}
+header{background:#c4241e;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;gap:12px;align-items:center}header img{height:44px}
+main{max-width:640px;margin:auto;padding:16px 16px 100px}h2{font-size:1.15rem;margin:24px 0 8px}
+button,input,select{font:inherit;min-height:48px;border-radius:10px;border:2px solid #857c7c;padding:8px 12px;background:#fff;color:inherit}
+button{font-weight:700;border-color:#c4241e;color:#c4241e;cursor:pointer}.p{background:#c4241e;color:#fff;width:100%}
+label{display:block;margin:10px 0;font-weight:600}label input,label select{display:block;width:100%}label input[type=checkbox]{display:inline;width:24px;min-height:24px;vertical-align:middle}
+:focus-visible{outline:3px solid #141111;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;padding:12px;border-bottom:1px solid #ddd}.row small{display:block;color:#554d4d}.x{opacity:.55;text-decoration:line-through}
+.big{font-size:2.6rem;font-weight:800}.q{display:grid;gap:10px}.q button{min-height:64px}.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:3px solid #c4241e;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;border:0;border-radius:0}nav [aria-current]{background:#c4241e;color:#fff}
+dialog{border:0;border-radius:14px;width:min(94vw,440px)}
+</style>
+<header><img src="logo.png" alt="Vereinslogo"><b>VfL Emslage Mannschaftskasse</b></header><main id="m">Lädt …</main><nav id="n"></nav><dialog id="d"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<script>
+const db=supabase.createClient(CFG.url,CFG.key),$=s=>document.querySelector(s);
+let token=localStorage.getItem('t'),D,tab='Start',F={},rank='offen';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const cents=s=>{const v=Number(String(s).trim().replace(',','.'));if(!Number.isFinite(v)||!v)throw Error('Betrag ungültig');return Math.round(v*100)};
+const today=()=>new Date().toLocaleDateString('sv');
+const may=p=>D.me.admin||D.me.perms.includes('rat')||D.me.perms.includes(p);
+const who=id=>D.members.find(m=>m.id===id)?.name??'?';
+const bal=id=>D.entries.filter(e=>!e.cancelled&&e.member_id===id).reduce((s,e)=>s+(e.kind==='zahlung'?-e.cents:e.cents),0);
+const saldo=v=>v<0?eur(-v)+' Guthaben':eur(v)+' offen';
+const opt=(v,t,s)=>`<option value="${v}" ${v===s?'selected':''}>${esc(t)}</option>`;
+const inp=(n,l,a='')=>`<label>${l}<input name="${n}" ${a}></label>`;
+
+async function api(action,p={}){
+  const{data,error}=await db.rpc('api',{p_token:token,p_action:action,p});
+  if(error)throw Error(error.message);
+  if(data.error==='auth'){logout();throw Error('Bitte neu anmelden')}
+  if(data.error==='wait')return waiting();
+  if(!action.startsWith('logout')){D=data;render()}
+}
+function logout(){token=D=null;localStorage.removeItem('t');login()}
+function waiting(){
+  $('#n').innerHTML='';$('#d').close();
+  $('#m').innerHTML='<h2>Fast geschafft</h2><p>Der Admin muss dich noch freischalten.<div class="q"><button class="p" data-a="tab:Start">Erneut prüfen</button><button data-a="out">Abmelden</button></div>';
+}
+function login(){
+  $('#n').innerHTML='';
+  $('#m').innerHTML=`<form id="l"><h2>Beitreten oder anmelden</h2>${inp('code','Team-Code','required autocapitalize="characters"')}${inp('name','Dein Name (immer gleich schreiben)','required maxlength="40"')}${inp('pin','PIN, 4 bis 6 Ziffern (beim ersten Mal selbst wählen)','required type="password" inputmode="numeric" pattern="[0-9]{4,6}"')}<button class="p">Anmelden</button></form>`;
+  $('#l').onsubmit=async ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));
+    const{data,error}=await db.rpc('join_team',{p_code:f.code,p_name:f.name,p_pin:f.pin});
+    if(error||data.error)return alert(error?.message||data.error);
+    token=data.token;localStorage.setItem('t',token);api('data').catch(e=>alert(e.message))};
+}
+function form(title,html,save){
+  const d=$('#d');d.innerHTML=`<form><h2>${title}</h2>${html}<p><button class="p">Speichern</button><p><button type="button" id="c">Abbrechen</button></form>`;
+  d.showModal();$('#c').onclick=()=>d.close();
+  d.firstChild.onsubmit=async ev=>{ev.preventDefault();const b=ev.submitter;b.disabled=true;
+    try{await save(Object.fromEntries(new FormData(ev.target)),new FormData(ev.target));d.close()}catch(e){alert(e.message)}b.disabled=false};
+}
+function add(kind){
+  const boss=may('rat'),me=D.me;
+  const people=D.members.filter(m=>m.active&&m.approved&&(kind!=='bier'||m.id===me.id||boss||me.perms.includes('bier_andere')&&(!me.beer_for.length||me.beer_for.includes(m.id))));
+  let h=`<label>Person<select name="member">${people.map(m=>opt(m.id,m.name,me.id)).join('')}</select></label>`;
+  if(kind==='bier')h+=inp('qty',`Anzahl (${eur(D.team.beer_cents)} je Bier)`,'type="number" value="1" required');
+  else{
+    if(kind==='strafe')h+=`<label>Aus dem Katalog<select name="catalog">${may('freie_strafe')?opt('','Freie Strafe'):''}${D.catalog.map(c=>opt(c.id,c.title+' – '+eur(c.cents))).join('')}</select></label>`+(may('freie_strafe')?inp('title','Beschreibung (nur freie Strafe)'):'');
+    h+=inp('cents',kind==='strafe'?'Betrag in € (nur freie Strafe)':'Betrag in €','inputmode="decimal"');
+  }
+  h+=inp('day','Datum',`type="date" value="${today()}" required`)+inp('event','Anlass (z. B. Training, Spiel)','list="ev"')+'<datalist id="ev"><option>Training<option>Spiel</datalist>'+inp('note',kind==='zahlung'?'Zahlungsart oder Notiz':'Notiz');
+  if(boss||kind==='zahlung')h+='<label><input type="checkbox" name="korrektur" value="true"> Korrektur (negativ erlaubt, Notiz nötig)</label>';
+  form({strafe:'Strafe eintragen',bier:'Bier eintragen',zahlung:'Zahlung erfassen'}[kind],h,f=>{
+    if(f.catalog)delete f.cents;else{delete f.catalog;if(kind!=='bier')f.cents=cents(f.cents)}
+    return api('add',{...f,kind})});
+}
+function entry(id){
+  const e=D.entries.find(x=>x.id===id),boss=may('rat');
+  const log=D.history.filter(h=>h.entry_id===id).map(h=>`<small>${new Date(h.at).toLocaleString('de-DE')}: ${h.action} von ${esc(who(h.actor))}${h.old?` (vorher ${eur(h.old.cents)})`:''}</small><br>`).join('');
+  const own=e.kind==='bier'&&e.created_by===D.me.id&&e.member_id===D.me.id;
+  const can=!e.cancelled&&(boss||own);
+  form(esc(e.title+' – '+who(e.member_id)),(boss&&can?inp('cents','Betrag in €',`value="${(e.cents/100).toFixed(2)}"`)+inp('day','Datum',`type="date" value="${e.day}"`)+inp('event','Anlass',`value="${esc(e.event)}"`)+inp('note','Notiz',`value="${esc(e.note)}"`):'')+(can?'<label><input type="checkbox" name="storno"> Eintrag stornieren</label>':'')+log,
+    f=>f.storno?api('storno',{id}):boss&&can?api('edit',{...f,id,cents:cents(f.cents)}):Promise.resolve());
+}
+function member(id){
+  const m=D.members.find(x=>x.id===id);
+  const P={rat:'Mannschaftsrat',katalog:'Strafenkatalog verwalten',freie_strafe:'Eigene Strafen anlegen',bier_andere:'Bier für andere nachtragen',zahlung:'Zahlungen erfassen'};
+  form(esc(m.name),Object.entries(P).map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join('')+
+    `<label>Bier nachtragen nur für (nichts gewählt = alle)<select name="beer_for" multiple>${D.members.map(x=>`<option value="${x.id}" ${m.beer_for.includes(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label><input type="checkbox" name="active" ${m.active?'checked':''}> Zugang freigeschaltet</label>`+inp('pin','Neue PIN (nur falls vergessen)','inputmode="numeric"'),
+    (f,fd)=>api('member',{id,pin:f.pin,active:!!f.active,perms:fd.getAll('perms'),beer_for:fd.getAll('beer_for')}));
+}
+const list=es=>es.map(e=>`<div class="row ${e.cancelled?'x':''}" tabindex="0" role="button" data-a="entry:${e.id}"><span>${esc(who(e.member_id))}: ${esc(e.title)}${e.kind==='bier'?' × '+e.qty:''}<small>${e.day.split('-').reverse().join('.')} ${esc(e.event)} ${esc(e.note)}</small></span><b>${e.kind==='zahlung'?'−':''}${eur(e.cents)}</b></div>`).join('')||'<p>Keine Einträge. Ändere den Filter oder trage etwas ein.';
+function render(){
+  const me=D.me.id;let h='';
+  if(tab==='Start')h=`<p>Hallo ${esc(who(me))}, dein Stand:<div class="big">${saldo(bal(me))}</div><p>Team gesamt: <b>${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</b><div class="q"><button class="p" data-a="beer">+1 Bier für mich</button><button data-a="add:bier">Bier eintragen</button>${may('freie_strafe')||may('katalog')?'<button data-a="add:strafe">Strafe eintragen</button>':''}${may('zahlung')?'<button data-a="add:zahlung">Zahlung erfassen</button>':''}</div><h2>Deine letzten Einträge</h2>${list(D.entries.filter(e=>e.member_id===me).slice(0,8))}`;
+  if(tab==='Einträge'){
+    const es=D.entries.filter(e=>(!F.p||e.member_id===F.p)&&(!F.k||e.kind===F.k)&&(!F.a||e.day>=F.a)&&(!F.b||e.day<=F.b)&&(!F.e||e.event.toLowerCase().includes(F.e.toLowerCase())));
+    h=`<div class="f"><label>Person<select data-f="p">${opt('','Alle')}${D.members.map(m=>opt(m.id,m.name,F.p)).join('')}</select></label><label>Art<select data-f="k">${[['','Alle'],['strafe','Strafe'],['bier','Bier'],['zahlung','Zahlung']].map(x=>opt(...x,F.k)).join('')}</select></label><label>Von<input type="date" data-f="a" value="${F.a||''}"></label><label>Bis<input type="date" data-f="b" value="${F.b||''}"></label></div><label>Anlass<input data-f="e" value="${esc(F.e)}"></label>${list(es)}`;
+  }
+  if(tab==='Rangliste'){
+    const rows=D.members.filter(m=>m.approved).map(m=>({m,v:rank==='offen'?bal(m.id):D.entries.filter(e=>e.member_id===m.id&&e.kind==='strafe'&&!e.cancelled&&e.cents>0).length})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
+    h=`<div class="f"><button data-a="rank:offen" class="${rank==='offen'?'p':''}">Offene Beträge</button><button data-a="rank:anzahl" class="${rank!=='offen'?'p':''}">Meiste Strafen</button></div><p>${rank==='offen'?'Sortiert nach offenem Betrag: Strafen plus Bier minus Zahlungen.':'Sortiert nach Anzahl der Strafen (ohne stornierte), nicht nach Euro.'}${rows.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.m.name)}</span><b>${rank==='offen'?eur(r.v):r.v}</b></div>`).join('')||'<p>Noch nichts zu sortieren.'}`;
+  }
+  if(tab==='Team')h=`<p>Team-Code zum Einladen: <b>${esc(D.team.code)}</b><h2>Mitglieder</h2>${D.members.map(m=>`<div class="row" ${D.me.admin&&!m.admin?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span>${esc(m.name)}<small>${m.admin?'Admin':!m.approved?'wartet auf Freischaltung':!m.active?'gesperrt':m.perms.includes('rat')?'Mannschaftsrat':''}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}<h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${eur(c.cents)}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}<div class="q" style="margin-top:16px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button data-a="outall">Auf allen Geräten abmelden</button></div>`;
+  $('#m').innerHTML=h;
+  $('#n').innerHTML=['Start','Einträge','Rangliste','Team'].map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${t}</button>`).join('');
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-a]');if(!el)return;const[a,x]=el.dataset.a.split(':');
+  try{
+    if(a==='tab'){tab=x;await api('data')}
+    if(a==='rank'){rank=x;render()}
+    if(a==='add')add(x);
+    if(a==='entry')entry(x);
+    if(a==='member')member(x);
+    if(a==='beer'){el.disabled=true;await api('add',{kind:'bier',member:D.me.id,qty:1});alert('1 Bier eingetragen')}
+    if(a==='cat')form('Neue Katalog-Strafe',inp('title','Strafe','required')+inp('cents','Betrag in €','required'),f=>api('catalog',{title:f.title,cents:cents(f.cents)}));
+    if(a==='del'&&confirm('Aus dem Katalog entfernen? Gebuchte Strafen bleiben.'))await api('catalog',{id:x});
+    if(a==='price')form('Bierpreis',inp('cents','Preis je Bier in €',`value="${D.team.beer_cents/100}"`),f=>api('price',{cents:cents(f.cents)}));
+    if(a==='out'){await api('logout');logout()}
+    if(a==='outall'){await api('logout_all');logout()}
+    if(a==='code'&&confirm('Alten Team-Code ungültig machen?'))await api('code');
+  }catch(e){alert(e.message)}
+});
+document.addEventListener('change',ev=>{const k=ev.target.dataset.f;if(k){F[k]=ev.target.value;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('div[data-a]'))ev.target.click()});
+token?api('data').catch(e=>$('#m').textContent=e.message):login();
+</script></html>
