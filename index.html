@@ -34,12 +34,33 @@ nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-widt
 .av{width:44px;height:44px;border-radius:50%;background:#fbe9ea;color:var(--r);display:grid;place-items:center;font-weight:600;flex:none}
 .tag{display:inline-block;font-size:.75rem;font-weight:600;background:#eee9ea;border-radius:99px;padding:2px 10px;margin-left:6px}.tag.b{background:var(--k);color:#fff}
 .link{border:0;background:none;color:var(--r);width:100%}
+
+body{background:radial-gradient(60% 40% at 0 0,#ff5a3c2e,transparent),radial-gradient(60% 40% at 100% 35%,#ffb0202b,transparent),radial-gradient(70% 45% at 20% 100%,#d6004a22,transparent),#fbf7f6 fixed;min-height:100dvh}
+header,.chef header{background:linear-gradient(110deg,#e0231c,#a80f2f,#e0231c);background-size:200% 100%;animation:flow 9s ease infinite;color:#fff}.chef header{background-image:linear-gradient(110deg,#171112,#7e0b2a,#171112)}
+.hero{background:linear-gradient(135deg,#ff4b2b,#c4141b,#7a0630,#e0231c);background-size:300% 300%;animation:flow 10s ease infinite}.chef .hero{background-image:linear-gradient(135deg,#171112,#3a0d18,#a3122c,#171112)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff30 50%,transparent 60%);transform:translateX(-100%);animation:shine 5s ease-in-out infinite;pointer-events:none}
+h2:after{content:"";display:block;width:44px;height:5px;border-radius:5px;background:linear-gradient(90deg,#e0231c,#ffb020)}
+.beer{background:linear-gradient(120deg,#ffb020,#ff7a18,#e0231c);background-size:200% 100%;animation:flow 4s ease infinite;text-shadow:0 1px 3px #0005;box-shadow:0 12px 28px #ff6a1866}.beer svg{animation:wob 3s ease-in-out infinite}
+.p:not(.beer){background:linear-gradient(120deg,#e0231c,#a80f2f);border:0}
+.acts button{color:#fff;background:linear-gradient(145deg,#ff9f1c,#e8590c)}.acts button[data-a="add:strafe"]{background:linear-gradient(145deg,#f0343c,#96062f)}.acts button[data-a="add:zahlung"]{background:linear-gradient(145deg,#1fae6b,#0b6b52)}.acts svg{color:#fff}
+.row{border-left:5px solid #e0231c33;transition:transform .15s}.row[role=button]:active{transform:scale(.97)}
+.row:nth-of-type(3n+1) .av{background:linear-gradient(145deg,#ff4b2b,#a80f2f)}.row:nth-of-type(3n+2) .av{background:linear-gradient(145deg,#ffb020,#e8590c)}.av,.row:nth-of-type(3n) .av{background:linear-gradient(145deg,#43363a,#171112);color:#fff}
+.plus{color:#0b7a4b}.minus{color:#c4141b}.hero .plus,.hero .minus{color:#fff}
+.bar{background:linear-gradient(90deg,#e0231c,#ff7a18,#ffb020);transform-origin:left}
+.kpi div{color:#fff;background:linear-gradient(145deg,#e0231c,#96062f)}.kpi div:nth-child(2n){background:linear-gradient(145deg,#ff9f1c,#d9480f)}.kpi div:nth-child(4n+3){background:linear-gradient(145deg,#3b2f33,#171112)}.kpi b{color:#fff}
+nav [aria-current]{background:linear-gradient(135deg,#e0231c,#a80f2f);color:#fff}nav [aria-current] svg{animation:pop .4s}
+.in>*,.in .kpi div{animation:up .5s backwards cubic-bezier(.2,.8,.2,1)}.in>:nth-child(2),.in .kpi div:nth-child(2){animation-delay:.06s}.in>:nth-child(3),.in .kpi div:nth-child(3){animation-delay:.12s}.in>:nth-child(4){animation-delay:.18s}.in>:nth-child(5){animation-delay:.24s}.in>:nth-child(n+6){animation-delay:.3s}.in .bar{animation:grow .8s .2s backwards}
+dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}#t{animation:up .3s}
+.bub{position:fixed;font-size:28px;pointer-events:none;z-index:9}
+@keyframes flow{50%{background-position:100% 50%}}@keyframes shine{60%,100%{transform:translateX(100%)}}@keyframes wob{8%{transform:rotate(-14deg)}16%{transform:rotate(10deg)}24%{transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{50%{transform:scale(1.35)}}@keyframes sheet{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 <header><img src="logo.png" alt="Vereinslogo"><b>VfL Emslage Kasse</b></header><main id="m">Lädt …</main><nav id="n"></nav><dialog id="d"></dialog><div id="t" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.CFG={url:"https://lwnjmlwxvwuxuvevlteu.supabase.co",key:"sb_publishable_wNDt574rU9YsK4NL2bgj-A_r_6962S4"};</script>
 <script>
 const db=supabase.createClient(CFG.url,CFG.key),$=s=>document.querySelector(s);
-let token=localStorage.getItem('t'),D,tab='Start',F={},rank='offen';
+let shown,token=localStorage.getItem('t'),D,tab='Start',F={},rank='offen';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const cents=s=>{const v=Number(String(s).trim().replace(',','.'));if(!Number.isFinite(v)||!v)throw Error('Betrag ungültig');return Math.round(v*100)};
@@ -48,6 +69,7 @@ const may=p=>D.me.admin||D.me.perms.includes('rat')||D.me.perms.includes(p);
 const who=id=>D.members.find(m=>m.id===id)?.name??'?';
 const bal=id=>D.entries.filter(e=>!e.cancelled&&e.member_id===id).reduce((s,e)=>s+(e.kind==='zahlung'?-e.cents:e.cents),0);
 const saldo=v=>v<0?eur(-v)+' Guthaben':eur(v)+' offen';
+const col=v=>`<span class="${v>0?'minus':'plus'}">${saldo(v)}</span>`;
 const opt=(v,t,s)=>`<option value="${v}" ${v===s?'selected':''}>${esc(t)}</option>`;
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${{beer:'M5 9h10v11a1 1 0 01-1 1H6a1 1 0 01-1-1zM15 11h2a2 2 0 012 2v2a2 2 0 01-2 2h-2M5 9a3 3 0 012-5 3.500 3.500 0 016 0 3 3 0 012 5M8.500 12v6M11.500 12v6',Start:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',Einträge:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',Rangliste:'M8 4h8v5a4 4 0 01-8 0zM8 6H4a4 4 0 004 4M16 6h4a4 4 0 01-4 4M12 13v7M8 20h8',Team:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 14a7 7 0 014 7',Admin:'M4 20V10M10 20V4M16 20v-7M22 20H2',strafe:'M6 3h12v18H6zM9 8h6M9 12h6',zahlung:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6z'}[k]}"/></svg>`;
 const beers=es=>es.filter(e=>e.kind==='bier'&&!e.cancelled).reduce((s,e)=>s+e.qty,0);
@@ -55,8 +77,11 @@ const sum=(es,k)=>es.filter(e=>e.kind===k&&!e.cancelled).reduce((s,e)=>s+e.cents
 const bars=(rows,fmt)=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));return rows.map(([n,v],i)=>`<div class="row"><div class="grow">${i+1}. ${esc(n)}<div class="bar" style="width:${Math.max(3,Math.abs(v)/max*100)}%"></div></div><b>${fmt(v)}</b></div>`).join('')||'<p>Noch keine Daten.'};
 let tt;function toast(h){const t=$('#t');t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 const isRat=m=>m.perms.includes('rat');
-const role=m=>m.admin?'Admin':isRat(m)?'Mannschaftsrat':m.perms.length?m.perms.map(p=>({katalog:'Katalog',freie_strafe:'Freie Strafen',bier_andere:'Bierwart',zahlung:'Kasse'})[p]).join(', '):'Spieler';
+const role=m=>[m.admin&&'Admin',...m.perms.map(p=>({trainer:'Trainer',betreuer:'Betreuer',rat:'Mannschaftsrat',katalog:'Katalog',freie_strafe:'Freie Strafen',bier_andere:'Bierwart',zahlung:'Kasse'})[p])].filter(Boolean).join(', ')||'Spieler';
 async function extra(a,p={}){const{data,error}=await db.rpc('extra',{p_token:token,p_action:a,p});if(error)throw Error(error.message);D.members.forEach(m=>m.aliases=data[m.id]||[])}
+function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;navigator.vibrate?.(30);
+  for(let i=0;i<14;i++){const b=document.createElement('span');b.className='bub';b.textContent=i%3?'🍺':'🎉';b.style.left='50%';b.style.top='45%';document.body.append(b);
+  b.animate([{transform:'translate(0,0) scale(.5)',opacity:1},{transform:`translate(${(Math.random()-.5)*340}px,${-80-Math.random()*260}px) rotate(${(Math.random()-.5)*90}deg) scale(1.2)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>b.remove()}}
 const inp=(n,l,a='')=>`<label>${l}<input name="${n}" ${a}></label>`;
 
 async function api(action,p={}){
@@ -100,7 +125,7 @@ function add(kind){
   else{
     if(kind==='strafe')h+=`<label>Aus dem Katalog<select name="catalog">${may('freie_strafe')?opt('','Freie Strafe'):''}${D.catalog.map(c=>opt(c.id,c.title+' – '+(c.cents?eur(c.cents)+' je '+c.unit:'ohne Geldbetrag'))).join('')}</select></label>`+(may('freie_strafe')?inp('title','Beschreibung (nur freie Strafe)'):'');
     if(kind==='strafe')h+=inp('qty','Anzahl (z. B. Teile oder je 5 Minuten, nur Katalog)','type="number" min="1" max="100" value="1"');
-    h+=inp('cents',kind==='strafe'?'Betrag in € (nur freie Strafe)':'Betrag in €','inputmode="decimal"');
+    if(kind!=='strafe'||may('freie_strafe'))h+=inp('cents',kind==='strafe'?'Betrag in € (nur freie Strafe)':'Betrag in €','inputmode="decimal"');
   }
   h+=inp('day','Datum',`type="date" value="${today()}" required`)+inp('event','Anlass (z. B. Training, Spiel)','list="ev"')+'<datalist id="ev"><option>Training<option>Spiel</datalist>'+inp('note',kind==='zahlung'?'Zahlungsart oder Notiz':'Notiz');
   if(boss||kind==='zahlung')h+='<label><input type="checkbox" name="korrektur" value="true"> Korrektur (negativ erlaubt, Notiz nötig)</label>';
@@ -119,9 +144,9 @@ function entry(id){
 }
 function member(id){
   const m=D.members.find(x=>x.id===id);
-  if(!D.me.admin)return form('Rolle von '+esc(m.name),[['rat','Mannschaftsrat'],['katalog','Strafenkatalog verwalten'],['freie_strafe','Eigene Strafen anlegen'],['bier_andere','Bier für andere nachtragen'],['zahlung','Zahlungen erfassen']].map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join(''),
+  if(!D.me.admin)return form('Rolle von '+esc(m.name),[['trainer','Trainer'],['betreuer','Betreuer'],['rat','Mannschaftsrat'],['katalog','Strafenkatalog verwalten'],['freie_strafe','Eigene Strafen anlegen'],['bier_andere','Bier für andere nachtragen'],['zahlung','Zahlungen erfassen']].map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join(''),
     async(f,fd)=>{await extra('roles',{id,perms:fd.getAll('perms')});await api('data')});
-  const P={rat:'Mannschaftsrat',katalog:'Strafenkatalog verwalten',freie_strafe:'Eigene Strafen anlegen',bier_andere:'Bier für andere nachtragen',zahlung:'Zahlungen erfassen'};
+  const P={trainer:'Trainer',betreuer:'Betreuer',rat:'Mannschaftsrat',katalog:'Strafenkatalog verwalten',freie_strafe:'Eigene Strafen anlegen',bier_andere:'Bier für andere nachtragen',zahlung:'Zahlungen erfassen'};
   form(esc(m.name),Object.entries(P).map(([k,l])=>`<label><input type="checkbox" name="perms" value="${k}" ${m.perms.includes(k)?'checked':''}> ${l}</label>`).join('')+
     `<label>Bier nachtragen nur für (nichts gewählt = alle)<select name="beer_for" multiple>${D.members.map(x=>`<option value="${x.id}" ${m.beer_for.includes(x.id)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label><input type="checkbox" name="active" ${m.active?'checked':''}> Zugang freigeschaltet</label>`+inp('pin','Neue PIN (nur falls vergessen)','inputmode="numeric"'),
     (f,fd)=>api('member',{id,pin:f.pin,active:!!f.active,perms:fd.getAll('perms'),beer_for:fd.getAll('beer_for')}));
@@ -132,7 +157,7 @@ function render(){
   if(tab==='Start'){
     const mine=D.entries.filter(e=>e.member_id===me);
     const act=(k,t)=>`<button data-a="add:${k}">${ic(k)}${t}</button>`;
-    h=`<div class="hero">Hallo ${esc(who(me))}, dein Stand<div class="big">${saldo(bal(me))}</div>${beers(mine)} Bier, Team gesamt ${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</div><button class="beer" data-a="beer">${ic('beer')}+1 Bier</button><div class="acts">${act('bier','Mehr Bier')}${may('freie_strafe')||may('katalog')?act('strafe','Strafe'):''}${may('zahlung')?act('zahlung','Zahlung'):''}</div><h2>Deine letzten Einträge</h2>${list(mine.slice(0,4))}<button class="link" data-a="tab:Einträge">Alle Einträge ansehen</button>`;
+    h=`<div class="hero">Hallo ${esc(who(me))}, dein Stand<div class="big">${saldo(bal(me))}</div>${beers(mine)} Bier, Team gesamt ${saldo(D.members.reduce((s,m)=>s+bal(m.id),0))}</div><button class="beer" data-a="beer">${ic('beer')}+1 Bier</button><div class="acts">${act('bier','Mehr Bier')}${may('freie_strafe')||may('katalog')||may('trainer')||may('betreuer')?act('strafe','Strafe'):''}${may('zahlung')?act('zahlung','Zahlung'):''}</div><h2>Deine letzten Einträge</h2>${list(mine.slice(0,4))}<button class="link" data-a="tab:Einträge">Alle Einträge ansehen</button>`;
   }
   if(tab==='Einträge'){
     const es=D.entries.filter(e=>(!F.p||e.member_id===F.p)&&(!F.k||e.kind===F.k)&&(!F.a||e.day>=F.a)&&(!F.b||e.day<=F.b)&&(!F.e||e.event.toLowerCase().includes(F.e.toLowerCase())));
@@ -158,13 +183,14 @@ function render(){
   }
   if(tab==='Team'){
     const self=D.members.find(m=>m.id===me);
-    h=`<h2>Mannschaft</h2>${D.members.map(m=>`<div class="row" ${!m.admin&&may('rat')&&(D.me.admin||m.approved)?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span class="av">${esc(m.name.slice(0,2))}</span><span class="grow">${esc(m.name)}<span class="tag ${m.admin||isRat(m)?'b':''}">${!m.approved?'wartet':!m.active?'gesperrt':role(m)}</span><small>${esc((m.aliases||[]).join(', '))}</small></span><b>${saldo(bal(m.id))}</b></div>`).join('')}
+    h=`<h2>Mannschaft</h2>${D.members.map(m=>`<div class="row" ${!m.admin&&may('rat')&&(D.me.admin||m.approved)?`tabindex="0" role="button" data-a="member:${m.id}"`:''}><span class="av">${esc(m.name.slice(0,2))}</span><span class="grow">${esc(m.name)}<span class="tag ${m.admin||isRat(m)?'b':''}">${!m.approved?'wartet':!m.active?'gesperrt':role(m)}</span><small>${esc((m.aliases||[]).join(', '))}</small></span><b>${col(bal(m.id))}</b></div>`).join('')}
     <h2>Strafenkatalog</h2>${D.catalog.map(c=>`<div class="row"><span>${esc(c.title)}<small>${c.cents?eur(c.cents)+' je '+esc(c.unit):'Trikotwäsche, kein Geldbetrag'}</small></span>${may('katalog')?`<button data-a="del:${c.id}">Entfernen</button>`:''}</div>`).join('')||'<p>Noch leer.'}
     <div class="q" style="margin-top:20px">${may('katalog')?'<button data-a="cat">Strafe zum Katalog hinzufügen</button>':''}<button data-a="nick">Meine Spitznamen</button>${may('rat')?'<button data-a="invite">Einladungslink teilen</button>':''}${D.me.admin?'<button data-a="price">Bierpreis ändern</button><button data-a="code">Neuen Team-Code erzeugen</button>':''}<button data-a="out">Abmelden</button><button class="link" data-a="outall">Auf allen Geräten abmelden</button></div>`;
     h+='';self.aliases??=[];
   }
   document.body.className=may('rat')?'chef':'';
   $('#m').innerHTML=h;
+  const m=$('#m');if(m.classList){m.classList.remove('in');if(shown!==tab){void m.offsetWidth;m.classList.add('in');shown=tab}}
   $('#n').innerHTML=(may('rat')?['Start','Einträge','Rangliste','Team','Admin']:['Start','Rangliste','Team']).map(t=>`<button data-a="tab:${t}" ${t===tab?'aria-current="page"':''}>${ic(t)}${t}</button>`).join('');
 }
 document.addEventListener('click',async ev=>{
@@ -177,7 +203,7 @@ document.addEventListener('click',async ev=>{
     if(a==='member')member(x);
     if(a==='beer'){el.disabled=true;await api('add',{kind:'bier',member:D.me.id,qty:1});
       const n=D.entries.filter(e=>e.kind==='bier'&&e.member_id===D.me.id&&e.created_by===D.me.id&&!e.cancelled).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];
-      toast(`1 Bier eingetragen<button data-a="undo:${n.id}">Rückgängig</button>`)}
+      burst();toast(`1 Bier eingetragen<button data-a="undo:${n.id}">Rückgängig</button>`)}
     if(a==='undo'){$('#t').hidden=true;await api('storno',{id:x})}
     if(a==='cat')form('Neue Katalog-Strafe',inp('title','Strafe','required')+inp('cents','Betrag in €','required'),f=>api('catalog',{title:f.title,cents:cents(f.cents)}));
     if(a==='del'&&confirm('Aus dem Katalog entfernen? Gebuchte Strafen bleiben.'))await api('catalog',{id:x});
